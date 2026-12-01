@@ -28,7 +28,7 @@ flowchart LR
 
 ---
 
-## Key Architectural Decisions (10-15 YOE Trade-offs)
+## Key Architectural Decisions
 - **Why Dataflow + DLQ over Direct Pub/Sub-to-BigQuery Subscription:** BigQuery Subscriptions are great for zero-code passthrough, but when you need **schema enforcement, PII hashing, enrichment, and dead-letter routing** before landing in Bronze, Dataflow with `TupleTag` side-outputs prevents poison pills from blocking the stream.
 - **Partitioning + Clustering + `require_partition_filter = true`:** BigQuery tables enforce `require_partition_filter = true` in Terraform so an accidental `SELECT *` without a `WHERE event_date >= ...` fails fast in <1s at **$0 cost** instead of scanning 50 TB.
 - **Idempotent Silver `MERGE` over `APPEND`:** Because Pub/Sub is at-least-once, Silver deduplicates by `event_id` using `QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_ts DESC) = 1` inside a scheduled `MERGE`.
